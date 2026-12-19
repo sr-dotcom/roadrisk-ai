@@ -3,7 +3,7 @@
 [![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.28+-FF4B4B.svg)](https://streamlit.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.2+-orange.svg)](https://scikit-learn.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3--1.9-orange.svg)](https://scikit-learn.org/)
 [![Live Demo](https://img.shields.io/badge/Demo-Live-success.svg)](https://roadrisk-ai.streamlit.app)
 
 > **Real-time traffic accident risk prediction powered by Machine Learning and live weather data.**
