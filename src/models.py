@@ -8,6 +8,7 @@ import joblib
 import pandas as pd
 from pathlib import Path
 from typing import Tuple, Optional
+from .config import CATEGORICAL_FEATURES, CLOSEST_TRAINED_CONDITION
 
 # Note: Streamlit caching is handled in the Streamlit app, not here.
 # This module provides the core loading logic.
@@ -55,8 +56,11 @@ def prepare_prediction_input(
     Returns:
         DataFrame ready for model.predict()
     """
-    # One-hot encode categorical features
-    encoded_df = pd.get_dummies(input_df)
+    # Score a weather condition that the training data never had as the closest one it had
+    input_df = input_df.replace({'WeatherCondition': CLOSEST_TRAINED_CONDITION})
+    
+    # One-hot encode the same columns as in training. Month is a number, so it is lost if not named here.
+    encoded_df = pd.get_dummies(input_df, columns=CATEGORICAL_FEATURES)
     
     # Align columns to match training format (fill missing with 0)
     final_df = encoded_df.reindex(columns=model_columns, fill_value=0)

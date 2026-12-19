@@ -5,6 +5,16 @@ Configuration constants and mappings for the ABIA Traffic Accident Forecaster.
 # --- Supported States ---
 STATE_LIST = ['DC', 'PA', 'FL', 'NC', 'NY', 'CA']
 
+# South-west and north-east corner of each state, for the address search
+STATE_BOXES = {
+    'DC': ((38.79, -77.12), (39.00, -76.90)),
+    'PA': ((39.71, -80.53), (42.28, -74.68)),
+    'FL': ((24.39, -87.64), (31.01, -79.97)),
+    'NC': ((33.75, -84.33), (36.59, -75.40)),
+    'NY': ((40.47, -79.77), (45.02, -71.85)),
+    'CA': ((32.53, -124.49), (42.01, -114.13))
+}
+
 # --- Vehicle Type Mappings ---
 VEHICLE_MAP = {
     'Automobile': '02 - Automobile',
@@ -53,6 +63,26 @@ WEATHER_CODE_MAP = {
     95: 'Thunderstorm',
     96: 'Thunderstorm with Slight Hail',
     99: 'Thunderstorm with Heavy Hail'
+}
+
+# The training weather never had these conditions, so the model has no column for them.
+# Each one is scored as the closest condition that the model knows.
+CLOSEST_TRAINED_CONDITION = {
+    'Fog': 'Overcast',
+    'Depositing Rime Fog': 'Overcast',
+    'Light Freezing Drizzle': 'Light Drizzle',
+    'Dense Freezing Drizzle': 'Dense Drizzle',
+    'Light Freezing Rain': 'Slight Rain',
+    'Heavy Freezing Rain': 'Heavy Rain',
+    'Snow Grains': 'Slight Snowfall',
+    'Slight Rain Showers': 'Slight Rain',
+    'Moderate Rain Showers': 'Moderate Rain',
+    'Violent Rain Showers': 'Heavy Rain',
+    'Slight Snow Showers': 'Slight Snowfall',
+    'Heavy Snow Showers': 'Heavy Snowfall',
+    'Thunderstorm': 'Heavy Rain',
+    'Thunderstorm with Slight Hail': 'Heavy Rain',
+    'Thunderstorm with Heavy Hail': 'Heavy Rain'
 }
 
 # --- Columns to Drop During Data Cleaning ---

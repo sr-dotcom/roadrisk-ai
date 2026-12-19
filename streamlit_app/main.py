@@ -24,7 +24,7 @@ import pytz
 from timezonefinder import TimezoneFinder
 
 # --- Local Imports from src ---
-from src.config import STATE_LIST, VEHICLE_MAP, GENDER_MAP, WEATHER_CODE_MAP
+from src.config import STATE_LIST, STATE_BOXES, VEHICLE_MAP, GENDER_MAP, WEATHER_CODE_MAP
 from src.models import load_model_assets, prepare_prediction_input
 from src.features import get_part_of_day
 
@@ -445,9 +445,10 @@ def get_address_suggestions(address: str, state: str) -> list:
         from geopy.geocoders import Photon
         geolocator = Photon(user_agent="RoadRiskAI/1.0", timeout=10)
         locations = geolocator.geocode(
-            f"{address}, {state}, USA",
+            address,
             exactly_one=False,
-            limit=5
+            limit=5,
+            bbox=STATE_BOXES[state]
         )
         if locations:
             return [(loc.address, loc.latitude, loc.longitude) for loc in locations]
@@ -462,9 +463,12 @@ def get_address_suggestions(address: str, state: str) -> list:
             timeout=15
         )
         locations = geolocator.geocode(
-            f"{address}, {state}, USA",
+            address,
             exactly_one=False,
-            limit=5
+            limit=5,
+            country_codes='us',
+            viewbox=STATE_BOXES[state],
+            bounded=True
         )
         if locations:
             return [(loc.address, loc.latitude, loc.longitude) for loc in locations]
@@ -480,9 +484,12 @@ def get_address_suggestions(address: str, state: str) -> list:
 def get_live_weather(lat: float, lon: float) -> dict:
     """Fetch current weather data from Open-Meteo API."""
     try:
+        # Rain and snow come from 'hourly', the total of the past hour, as in the training data.
+        # In 'current' they cover only 15 minutes.
         url = (
             f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
-            f"&current=temperature_2m,precipitation,snowfall,weather_code,wind_speed_10m"
+            f"&current=temperature_2m,weather_code,wind_speed_10m"
+            f"&hourly=precipitation,snowfall&forecast_hours=1"
             f"&temperature_unit=fahrenheit&wind_speed_unit=mph"
         )
         response = requests.get(url, timeout=10)
@@ -498,8 +505,8 @@ def get_live_weather(lat: float, lon: float) -> dict:
         return {
             'temperature_f': data['temperature_2m'],
             'temperature_c': round((data['temperature_2m'] - 32) * 5/9, 1),
-            'precipitation': data['precipitation'],
-            'snowfall': data['snowfall'],
+            'precipitation': json_data['hourly']['precipitation'][0],
+            'snowfall': json_data['hourly']['snowfall'][0],
             'weathercode': data['weather_code'],
             'windspeed': data['wind_speed_10m']
         }
@@ -574,11 +581,12 @@ def main():
             st.session_state.suggestions = []
             st.session_state.selected_address = None
             st.session_state.prev_state = state_input
-        
+            st.session_state.last_search = ''  # Search the typed address again in the new state
+
         # Address input with auto-suggest
         address_input = st.text_input(
             "🔍 Search Address",
-            placeholder="Start typing an address (e.g., 100 N Tryon St)",
+            placeholder="Start typing an address (e.g., 1600 Pennsylvania Ave NW)",
             key='address_input',
             help="Type at least 3 characters, then click Search or wait for suggestions"
         )
@@ -607,6 +615,8 @@ def main():
             if len(st.session_state.suggestions) == 1 and st.session_state.suggestions[0][0] == "GEOCODER_ERROR":
                 st.warning("⚠️ Address search service is temporarily unavailable. Please try again in a few seconds.")
                 st.session_state.suggestions = []  # Clear error state
+                st.session_state.last_search = ''
+                get_address_suggestions.clear()  # Do not keep the failure in the cache
             else:
                 st.markdown("**Select an address:**")
                 for i, (address, lat, lon) in enumerate(st.session_state.suggestions):
@@ -618,7 +628,9 @@ def main():
                         st.session_state.lon = lon
                         st.session_state.prediction_made = False
                         st.rerun()
-        
+        elif address_input and address_input == st.session_state.last_search:
+            st.info(f"No address found in {state_input}. Check the state and the spelling.")
+
         # Show selected location
         if st.session_state.selected_address:
             # Selected address with clear button
@@ -663,22 +675,24 @@ def main():
         
         use_current_time = st.toggle("Use current time", value=True, key='use_current_time')
         
-        if use_current_time:
-            # Get timezone based on selected location, or default to EST
-            try:
-                if st.session_state.lat and st.session_state.lon:
-                    tf = TimezoneFinder()
-                    tz_name = tf.timezone_at(lat=st.session_state.lat, lng=st.session_state.lon)
-                    if tz_name:
-                        local_tz = pytz.timezone(tz_name)
-                    else:
-                        local_tz = pytz.timezone('America/New_York')  # Default to EST
+        # Get timezone based on selected location, or default to EST
+        try:
+            if st.session_state.lat and st.session_state.lon:
+                tf = TimezoneFinder()
+                tz_name = tf.timezone_at(lat=st.session_state.lat, lng=st.session_state.lon)
+                if tz_name:
+                    local_tz = pytz.timezone(tz_name)
                 else:
                     local_tz = pytz.timezone('America/New_York')  # Default to EST
-            except:
-                local_tz = pytz.timezone('America/New_York')  # Fallback to EST
-            
-            now = datetime.now(local_tz)
+            else:
+                local_tz = pytz.timezone('America/New_York')  # Default to EST
+        except:
+            local_tz = pytz.timezone('America/New_York')  # Fallback to EST
+
+        # The page and the model both use this clock, not the clock of the server
+        now = datetime.now(local_tz)
+
+        if use_current_time:
             current_hour = now.hour
             current_part = get_part_of_day(current_hour)
             st.markdown(f"""
@@ -704,7 +718,8 @@ def main():
     
     # Prediction Button
     predict_disabled = not st.session_state.selected_address
-    
+    current_inputs = (st.session_state.selected_address, state_input, vehicle_type, gender, selected_part_of_day)
+
     if st.button(
         "🔮 Predict Accident Risk",
         use_container_width=True,
@@ -725,12 +740,12 @@ def main():
                 if not weather:
                     status.update(label="Error", state="error")
                     st.error("Could not fetch weather data. Please try again.")
+                    get_live_weather.clear()  # Do not keep the failure in the cache
                     return
                 
                 st.write("🧠 Running prediction model...")
                 
                 # Build input data
-                now = datetime.now()
                 input_data = {
                     "State": state_input,
                     "VehicleType": VEHICLE_MAP[vehicle_type],
@@ -751,7 +766,7 @@ def main():
                 # Add weather condition
                 weather_condition = WEATHER_CODE_MAP.get(weather['weathercode'], 'Other')
                 input_df['WeatherCondition'] = weather_condition
-                
+
                 # Make prediction
                 final_df = prepare_prediction_input(input_df, model_columns)
                 prediction = model.predict(final_df)[0]
@@ -762,15 +777,16 @@ def main():
                 # Store results
                 st.session_state.prediction_made = True
                 st.session_state.prediction_result = {
+                    'inputs': current_inputs,
                     'prediction': prediction,
                     'probability': probability,
                     'weather': weather,
                     'weather_condition': weather_condition
                 }
     
-    # Display Results
-    if st.session_state.prediction_made and st.session_state.prediction_result:
-        result = st.session_state.prediction_result
+    # Display Results, but only while they match the inputs on the page
+    result = st.session_state.prediction_result
+    if st.session_state.prediction_made and result and result.get('inputs') == current_inputs:
         probability = result['probability']
         weather = result['weather']
         weather_condition = result['weather_condition']
@@ -790,7 +806,8 @@ def main():
                 <div class="{risk_class}">
                     <div class="risk-label" style="color: {risk_color};">{risk_label}</div>
                     <div class="risk-score" style="color: {risk_color};">{probability:.1%}</div>
-                    <div style="color: #94a3b8; font-size: 0.9rem;">Accident Probability</div>
+                    <div style="color: #94a3b8; font-size: 0.9rem;">Model Score</div>
+                    <div style="color: #1e293b; font-size: 0.9rem; margin-top: 8px;">Demo only. On new traffic stops this model did no better than chance.</div>
                 </div>
             """, unsafe_allow_html=True)
             
@@ -852,11 +869,11 @@ def main():
                         📋 Factors Analyzed
                     </div>
                     <div style="font-size: 0.9rem; color: #475569; line-height: 1.7;">
-                        • Location & State<br>
+                        • State (of the License Plate)<br>
                         • Current Weather Conditions<br>
-                        • Time of Day<br>
+                        • Hour, Weekday and Month<br>
                         • Vehicle Type<br>
-                        • Historical Accident Patterns
+                        • Driver Gender
                     </div>
                 </div>
             """, unsafe_allow_html=True)
