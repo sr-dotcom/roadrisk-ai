@@ -1,7 +1,7 @@
 """
 RoadRisk AI - Streamlit Application
 
-A real-time traffic accident risk predictor with modern UI/UX.
+A demo that feeds live weather and local time into a Random Forest.
 """
 
 import sys
@@ -527,11 +527,11 @@ def get_live_weather(lat: float, lon: float) -> dict:
 def get_risk_category(probability: float) -> tuple:
     """Get risk category and styling based on probability."""
     if probability < 0.25:
-        return 'Low Risk', 'risk-low', '#22c55e'
+        return 'Low', 'risk-low', '#22c55e'
     elif probability < 0.50:
-        return 'Moderate Risk', 'risk-medium', '#eab308'
+        return 'Moderate', 'risk-medium', '#eab308'
     else:
-        return 'High Risk', 'risk-high', '#ef4444'
+        return 'High', 'risk-high', '#ef4444'
 
 
 def celsius_to_fahrenheit(c: float) -> float:
@@ -542,7 +542,7 @@ def celsius_to_fahrenheit(c: float) -> float:
 def main():
     # Header - now uses dark text visible on light background
     st.markdown('<h1 class="main-header">🚦 RoadRisk AI</h1>', unsafe_allow_html=True)
-    st.markdown('<p class="sub-header">Real-time traffic accident risk prediction powered by AI and live weather data</p>', unsafe_allow_html=True)
+    st.markdown('<p class="sub-header">A demo that feeds live weather and local time into a Random Forest trained on police traffic stops</p>', unsafe_allow_html=True)
     
     # Load model
     model, model_columns = load_model()
@@ -721,7 +721,7 @@ def main():
     current_inputs = (st.session_state.selected_address, state_input, vehicle_type, gender, selected_part_of_day)
 
     if st.button(
-        "🔮 Predict Accident Risk",
+        "📊 Get the Model Score",
         use_container_width=True,
         type="primary",
         disabled=predict_disabled
@@ -792,7 +792,7 @@ def main():
         weather_condition = result['weather_condition']
         
         st.markdown("---")
-        st.markdown('<div class="section-header">📊 Risk Assessment</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">📊 Result</div>', unsafe_allow_html=True)
         
         # Results columns
         res_col1, res_col2 = st.columns([1, 1])
@@ -825,26 +825,6 @@ def main():
                 </div>
             """, unsafe_allow_html=True)
             
-            # Risk interpretation message
-            if probability < 0.25:
-                interpretation = "🟢 Conditions are favorable - standard caution advised."
-                interp_color = "#22c55e"
-            elif probability < 0.50:
-                interpretation = "🟡 Extra caution recommended - potential adverse conditions."
-                interp_color = "#eab308"
-            else:
-                interpretation = "🔴 High risk conditions - consider delaying travel or use extreme caution."
-                interp_color = "#ef4444"
-            
-            st.markdown(f"""
-                <div style="margin-top: 16px; padding: 12px 16px; background: rgba(30, 41, 59, 0.6); 
-                border-radius: 8px; border-left: 4px solid {interp_color};">
-                    <div style="font-size: 0.95rem; color: #e2e8f0;">
-                        {interpretation}
-                    </div>
-                </div>
-            """, unsafe_allow_html=True)
-        
         with res_col2:
             # Weather Card
             weather_icon = WEATHER_ICONS.get(weather_condition, '🌡️')

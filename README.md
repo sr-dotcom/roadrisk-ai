@@ -36,8 +36,7 @@ The project shows how to connect live data to a model. It is not a guide to road
 - 🔍 **Address Search** - Looks in a box around the chosen state with Photon, or with Nominatim if Photon finds nothing
 - 🌍 **Location-Aware Time** - Automatically detects timezone for selected location
 - 🌡️ **Live Weather** - Real-time weather conditions from Open-Meteo API
-- 📊 **Visual Risk Gauge** - Color-coded risk levels (Low/Moderate/High)
-- 💬 **Risk Message** - One fixed message for each risk level
+- 📊 **Score Gauge** - Color-coded bands (Low/Moderate/High)
 - 🗺️ **Interactive Map** - Shows selected location
 
 ---
@@ -150,11 +149,11 @@ python scripts/check_scores.py   # Prints the table above. Loads the public data
 python tests/test_inputs.py      # Checks that the app gives the model the right inputs. Needs no network
 ```
 
-### Risk Levels
-The app adds one of three fixed messages to the score:
-- 🟢 **Low Risk** (0-25%): Favorable conditions - standard caution advised
-- 🟡 **Moderate Risk** (25-50%): Extra caution recommended
-- 🔴 **High Risk** (50%+): Consider delaying travel or use extreme caution
+### Score Bands
+The app shows the score in one of three bands:
+- 🟢 **Low** (0-25%)
+- 🟡 **Moderate** (25-50%)
+- 🔴 **High** (50%+)
 
 ---
 

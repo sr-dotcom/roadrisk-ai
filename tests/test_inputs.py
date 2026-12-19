@@ -68,7 +68,7 @@ def test_app_builds_the_training_row():
             patch('src.models.prepare_prediction_input', wraps=prepare) as spy:
         get.return_value.json.return_value = weather
         app.run()
-        next(button for button in app.button if 'Predict' in button.label).click().run()
+        next(button for button in app.button if 'Score' in button.label).click().run()
     problems = [message.value for message in [*app.exception, *app.error, *app.warning]]
     assert not problems, problems
 
