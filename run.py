@@ -1,5 +1,5 @@
 """
-ABIA Traffic Accident Forecaster - Launch Script
+RoadRisk AI - Launch Script
 
 Simple launcher to run the Streamlit application.
 Usage: python run.py
@@ -14,7 +14,7 @@ PROJECT_ROOT = Path(__file__).parent
 STREAMLIT_APP = PROJECT_ROOT / 'streamlit_app' / 'main.py'
 
 if __name__ == '__main__':
-    print("🚦 Launching ABIA Traffic Accident Forecaster...")
+    print("Launching RoadRisk AI...")
     print(f"   App location: {STREAMLIT_APP}")
     print()
     

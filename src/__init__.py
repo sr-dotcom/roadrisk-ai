@@ -1,4 +1,4 @@
-# ABIA Project - Source Package
+# RoadRisk AI - Source Package
 """
-This package contains reusable modules for the ABIA Traffic Accident Forecaster.
+This package contains reusable modules for RoadRisk AI.
 """

@@ -1,4 +1,4 @@
-# ABIA Traffic Accident Forecaster - .gitignore
+# RoadRisk AI - .gitignore
 
 # =============================================================================
 # DATA FILES
@@ -57,6 +57,3 @@ Thumbs.db
 # =============================================================================
 # Temporary files created during development
 _notebook_cells.txt
-
-# Old project structure (can be removed after migration verified)
-# abia/
