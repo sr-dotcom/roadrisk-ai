@@ -1,5 +1,5 @@
 """
-Configuration constants and mappings for the ABIA Traffic Accident Forecaster.
+Configuration constants and mappings for RoadRisk AI.
 """
 
 # --- Supported States ---

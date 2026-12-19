@@ -1,4 +1,4 @@
-# ABIA Traffic Accident Forecaster - Dependencies
+# RoadRisk AI - Dependencies
 # Install with: pip install -r requirements.txt
 
 # Core Data Science

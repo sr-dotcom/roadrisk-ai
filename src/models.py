@@ -1,5 +1,5 @@
 """
-Model loading and prediction utilities for the ABIA Traffic Accident Forecaster.
+Model loading and prediction utilities for RoadRisk AI.
 
 Contains functions for loading trained models and preparing prediction inputs.
 """

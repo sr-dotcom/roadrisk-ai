@@ -1,5 +1,5 @@
 """
-ABIA Traffic Accident Forecaster - Modern Streamlit Application
+RoadRisk AI - Streamlit Application
 
 A real-time traffic accident risk predictor with modern UI/UX.
 """
